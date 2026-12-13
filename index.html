@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>119 DuoTalk - 단계별 커리큘럼 & 무제한 자동 AI 음성 대화</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --daily: #2563eb;
+      --daily-dark: #1d4ed8;
+      --daily-soft: #eff6ff;
+      --ems: #e11d48;
+      --ems-dark: #be123c;
+      --ems-soft: #fff1f2;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #f0fdf4;
+      --purple: #7c3aed;
+      --purple-dark: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --accent: var(--ems);
+      --accent-dark: var(--ems-dark);
+      --accent-soft: var(--ems-soft);
+    }
+
+    body.mode-daily {
+      --accent: var(--daily);
+      --accent-dark: var(--daily-dark);
+      --accent-soft: var(--daily-soft);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+      position: relative;
+    }
+
+    /* Top Header */
+    .top-bar {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .settings-icon-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 999px;
+      padding: 4px 9px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Track Switcher */
+    .track-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+
+    .track-btn {
+      border: none;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .track-btn.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Main Content */
+    .main-view {
+      flex: 1;
+      padding: 16px 16px 88px;
+      overflow-y: auto;
+    }
+
+    .unit-banner {
+      background: var(--accent);
+      color: #fff;
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 0 var(--accent-dark);
+    }
+
+    .unit-banner .tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.9;
+      letter-spacing: 0.04em;
+    }
+
+    .unit-banner h2 {
+      margin: 4px 0 4px;
+      font-size: 1.15rem;
+    }
+
+    .unit-banner p {
+      margin: 0;
+      font-size: 0.85rem;
+      opacity: 0.92;
+    }
+
+    /* Lesson Path */
+    .lesson-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lesson-card {
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s ease;
+    }
+
+    .lesson-card:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .lesson-card.completed {
+      border-color: #bbf7d0;
+      background: #fafffc;
+    }
+
+    .lesson-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lesson-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .lesson-card.completed .lesson-icon {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .lesson-info h3 {
+      margin: 0 0 3px;
+      font-size: 1rem;
+    }
+
+    .lesson-info p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .lesson-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .lesson-card.completed .lesson-status {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    /* Bottom Nav (3 Tabs) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      padding: 8px 8px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .nav-btn.ai-tab.active {
+      color: var(--purple);
+      background: var(--purple-soft);
+    }
+
+    /* Unlimited AI Roleplay View */
+    .ai-banner {
+      background: linear-gradient(135deg, #6d28d9, #4f46e5);
+      color: #fff;
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 0 #4338ca;
+    }
+
+    .ai-banner h2 {
+      margin: 4px 0 4px;
+      font-size: 1.12rem;
+    }
+
+    .ai-banner p {
+      margin: 0;
+      font-size: 0.83rem;
+      opacity: 0.92;
+    }
+
+    .api-alert {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .scenario-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .scenario-card {
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      border-radius: 14px;
+      padding: 13px 14px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scenario-card:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .scenario-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .scenario-tag.ems {
+      background: var(--ems-soft);
+      color: var(--ems);
+    }
+
+    .scenario-tag.daily {
+      background: var(--daily-soft);
+      color: var(--daily);
+    }
+
+    .custom-topic-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .custom-topic-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+    }
+
+    .custom-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .custom-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+
+    /* Live AI Chat Modal */
+    .ai-chat-modal {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .ai-chat-modal.open {
+      display: flex;
+    }
+
+    .ai-chat-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      gap: 8px;
+    }
+
+    .ai-chat-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .ai-chat-sub {
+      font-size: 0.75rem;
+      color: var(--purple);
+      font-weight: 700;
+    }
+
+    .end-session-btn {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ai-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f8fafc;
+    }
+
+    .msg-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+
+    .msg-row.user {
+      flex-direction: row-reverse;
+    }
+
+    .msg-bubble {
+      max-width: 80%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .msg-row.user .msg-bubble {
+      background: #4f46e5;
+      color: #fff;
+      border-color: #4338ca;
+    }
+
+    .correction-card {
+      align-self: flex-end;
+      max-width: 88%;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      color: #78350f;
+    }
+
+    .correction-card.perfect {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      border-left-color: #16a34a;
+      color: #14532d;
+    }
+
+    .ai-input-bar {
+      padding: 10px 12px 14px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .voice-status {
+      font-size: 0.8rem;
+      color: var(--purple);
+      font-weight: 700;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .input-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mic-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: var(--purple);
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 var(--purple-dark);
+      transition: transform 0.1s ease;
+    }
+
+    .mic-btn.recording {
+      background: #e11d48;
+      box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.2);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .chat-text-input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .send-btn {
+      padding: 0 16px;
+      height: 44px;
+      border-radius: 999px;
+      border: none;
+      background: #1e293b;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    /* Vocab & Cheat Sheet View */
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .vocab-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .vocab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .vocab-en {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .vocab-ko {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .vocab-tip {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #475569;
+    }
+
+    .audio-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Lesson Player Modal (Daily Curriculum) */
+    .lesson-modal {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .lesson-modal.open {
+      display: flex;
+    }
+
+    .player-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-btn {
+      border: none;
+      background: transparent;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.3s ease;
+    }
+
+    .hearts-display {
+      font-weight: 800;
+      color: #e11d48;
+      font-size: 0.95rem;
+    }
+
+    .player-body {
+      flex: 1;
+      padding: 20px 18px 120px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .step-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .prompt-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 0 0 16px;
+      line-height: 1.4;
+    }
+
+    .flashcard-box {
+      border: 2px solid var(--border);
+      border-bottom-width: 5px;
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      margin: auto 0;
+    }
+
+    .flashcard-en {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .flashcard-ko {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .speak-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .speak-pill {
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .answer-slots {
+      min-height: 64px;
+      border-top: 2px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+      align-items: center;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .word-tile {
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      background: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .word-tile.used {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .player-footer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      padding: 14px 16px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      z-index: 60;
+    }
+
+    .feedback-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .feedback-banner.correct {
+      display: block;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid #86efac;
+    }
+
+    .feedback-banner.wrong {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      background: var(--accent);
+      box-shadow: 0 4px 0 var(--accent-dark);
+      cursor: pointer;
+    }
+
+    .primary-btn:disabled {
+      background: #cbd5e1;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .primary-btn.green {
+      background: var(--green);
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    /* API Key Settings Modal */
+    .settings-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .settings-modal.open {
+      display: flex;
+    }
+
+    .settings-card {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .settings-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .settings-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0 0 14px;
+    }
+  </style>
+</head>
+<body class="mode-ems">
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="stats-row">
+        <div class="brand-title">🚑 119 DuoTalk</div>
+        <div class="stat-badges">
+          <div class="badge" title="연속 학습일">🔥 <span id="streak-count">1</span>일</div>
+          <div class="badge" title="누적 경험치">⚡ <span id="xp-count">0</span> XP</div>
+          <button class="settings-icon-btn" onclick="openSettings()" title="Gemini API 키 설정">⚙️</button>
+        </div>
+      </div>
+
+      <div class="track-switcher" id="track-switcher">
+        <button class="track-btn active" id="btn-track-ems" onclick="switchTrack('ems')">
+          🚨 119 구급 현장
+        </button>
+        <button class="track-btn" id="btn-track-daily" onclick="switchTrack('daily')">
+          ☕ 일상 영어 회화
+        </button>
+      </div>
+    </header>
+
+    <!-- Tab 1: Step-by-Step Daily Curriculum -->
+    <main class="main-view" id="view-learn">
+      <div class="unit-banner" id="unit-banner">
+        <div class="tag" id="unit-tag">TRACK B · 단계별 학습 (하루 1~2스테이지 추천)</div>
+        <h2 id="unit-title">외국인 환자 출동 & 이송 마스터</h2>
+        <p id="unit-desc">SAMPLE 문진, V/S 측정, 통역 연결, 이송 거부 서명까지 기초 다지기</p>
+      </div>
+
+      <div class="lesson-list" id="lesson-list"></div>
+    </main>
+
+    <!-- Tab 2: Unlimited AI Voice Roleplay -->
+    <main class="main-view" id="view-ai" style="display: none;">
+      <div class="ai-banner">
+        <div style="font-size:0.75rem;font-weight:800;opacity:0.9;">HANDS-FREE VOICE AI · 자동 연속 대화</div>
+        <h2>🎙️ AI 실시간 음성 롤플레잉 & 교정</h2>
+        <p>시나리오를 누르면 AI가 먼저 말을 걸고, 대답이 끝나면 자동으로 마이크가 켜져 전화처럼 이어집니다.</p>
+      </div>
+
+      <div class="api-alert" id="api-alert">
+        <span>🔑 <strong>Gemini API 키</strong>를 등록하면 무제한 AI 음성 대화가 작동합니다.</span>
+        <button class="icon-btn" style="background:#fff;border-color:#facc15;" onclick="openSettings()">키 입력</button>
+      </div>
+
+      <h3 style="margin:0 0 10px;font-size:0.95rem;">🗣️ 자유 주제 무제한 수다</h3>
+      <div class="scenario-grid" id="ai-scenarios-freetalk"></div>
+
+      <h3 style="margin:16px 0 10px;font-size:0.95rem;">🚨 119 구급 현장 시나리오 (무제한)</h3>
+      <div class="scenario-grid" id="ai-scenarios-ems"></div>
+
+      <h3 style="margin:16px 0 10px;font-size:0.95rem;">☕ 일상 생활 회화 시나리오 (무제한)</h3>
+      <div class="scenario-grid" id="ai-scenarios-daily"></div>
+
+      <div class="custom-topic-box">
+        <h4>✨ 내가 원하는 상황 직접 만들어 대화하기</h4>
+        <div class="custom-row">
+          <input type="text" class="custom-input" id="custom-scenario-input" placeholder="예: 편의점에서 길 잃은 외국인 돕기, 호텔 체크인..." />
+          <button class="icon-btn" style="background:var(--purple);color:#fff;border:none;padding:0 14px;" onclick="startCustomAiSession()">시작</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tab 3: Vocabulary & Field Cheat Sheet -->
+    <main class="main-view" id="view-vocab" style="display: none;">
+      <input
+        type="text"
+        class="search-box"
+        id="vocab-search"
+        placeholder="키워드 검색 (예: 알레르기, 혈압, 서명, 커피, 길찾기...)"
+        oninput="renderVocab()"
+      />
+      <div class="filter-pills">
+        <button class="pill active" data-filter="all" onclick="setVocabFilter('all', this)">전체</button>
+        <button class="pill" data-filter="ems" onclick="setVocabFilter('ems', this)">🚨 119 구급</button>
+        <button class="pill" data-filter="daily" onclick="setVocabFilter('daily', this)">☕ 일상 회화</button>
+        <button class="pill" data-filter="fav" onclick="setVocabFilter('fav', this)">⭐ 즐겨찾기</button>
+      </div>
+      <div id="vocab-list"></div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-learn" onclick="switchTab('learn')">
+        <span>🎯</span>
+        <span>단계별 학습</span>
+      </button>
+      <button class="nav-btn ai-tab" id="nav-ai" onclick="switchTab('ai')">
+        <span>🎙️</span>
+        <span>무제한 AI 대화</span>
+      </button>
+      <button class="nav-btn" id="nav-vocab" onclick="switchTab('vocab')">
+        <span>📖</span>
+        <span>단어·치트키</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Lesson Player Modal (Step-by-Step) -->
+  <div class="lesson-modal" id="lesson-modal">
+    <div class="player-header">
+      <button class="close-btn" onclick="closeLesson()">✕</button>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+      <div class="hearts-display">❤️ <span id="hearts-count">5</span></div>
+    </div>
+
+    <div class="player-body" id="player-body"></div>
+
+    <div class="player-footer">
+      <div class="feedback-banner" id="feedback-banner"></div>
+      <button class="primary-btn" id="action-btn" onclick="handleAction()">확인</button>
+    </div>
+  </div>
+
+  <!-- Unlimited AI Voice Chat Modal -->
+  <div class="ai-chat-modal" id="ai-chat-modal">
+    <div class="ai-chat-header">
+      <div>
+        <div class="ai-chat-title" id="ai-session-title">실전 대화</div>
+        <div class="ai-chat-sub" id="ai-session-role">🔄 완전 자동 대화 ON (AI 말 끝나면 마이크 자동 켜짐)</div>
+      </div>
+      <button class="end-session-btn" onclick="endAiSession()">종료 & XP</button>
+    </div>
+
+    <div class="ai-messages" id="ai-messages"></div>
+
+    <div class="ai-input-bar">
+      <div class="voice-status" id="voice-status">🔊 AI가 먼저 말하고 있습니다...</div>
+      <div class="input-controls">
+        <button class="mic-btn" id="mic-btn" onclick="toggleMic()" title="자동 대화 일시정지/재개">🎙️</button>
+        <input
+          type="text"
+          class="chat-text-input"
+          id="ai-text-input"
+          placeholder="자동 음성 인식 또는 텍스트 입력..."
+          onkeydown="if(event.key==='Enter') sendAiMessage()"
+        />
+        <button class="send-btn" onclick="sendAiMessage()">전송</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key Settings Modal -->
+  <div class="settings-modal" id="settings-modal">
+    <div class="settings-card">
+      <h3>🔑 개인용 Gemini API 키 설정</h3>
+      <p>
+        혼자 사용하시는 개인 기기 브라우저(LocalStorage)에만 안전하게 저장되며 외부로 공유되지 않습니다.<br />
+        <strong>Google AI Studio</strong>에서 발급받은 무료 API 키를 붙여넣어 주세요.
+      </p>
+      <input
+        type="password"
+        class="search-box"
+        id="api-key-input"
+        placeholder="AIzaSy..."
+        style="margin-bottom:12px;"
+      />
+      <div style="display:flex;gap:8px;">
+        <button class="primary-btn" style="background:#64748b;box-shadow:none;" onclick="closeSettings()">닫기</button>
+        <button class="primary-btn" style="background:var(--purple);box-shadow:0 4px 0 var(--purple-dark);" onclick="saveApiKey()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. Vocabulary & Step-by-Step Curriculum Data ---
+    const VOCAB_DATA = [
+      { id: "e1", track: "ems", en: "Where does it hurt?", ko: "어디가 아프신가요?", tip: "현장 도착 후 가장 먼저 통증 부위를 확인할 때 사용" },
+      { id: "e2", track: "ems", en: "Do you have any allergies?", ko: "알레르기가 있으신가요?", tip: "SAMPLE 문진의 A(Allergies) 항목" },
+      { id: "e3", track: "ems", en: "Are you taking any medication?", ko: "현재 복용 중인 약이 있나요?", tip: "SAMPLE 문진의 M(Medications) 항목" },
+      { id: "e4", track: "ems", en: "I'm going to check your blood pressure.", ko: "혈압을 측정하겠습니다.", tip: "팔에 커프를 감기 전 환자에게 안내" },
+      { id: "e5", track: "ems", en: "I'll put this clip on your finger.", ko: "손가락에 이 집게(산소포화도 측정기)를 끼울게요.", tip: "SpO2 측정 시 외국인 환자가 놀라지 않도록 설명" },
+      { id: "e6", track: "ems", en: "You'll feel a small pinch.", ko: "조금 따끔할 거예요.", tip: "정맥로(IV) 확보 또는 혈당 측정 직전 필수 표현" },
+      { id: "e7", track: "ems", en: "Do you have your passport or ARC?", ko: "여권이나 외국인등록증이 있으신가요?", tip: "병원 접수 및 신원 확인을 위해 구급차 이동 중 요청" },
+      { id: "e8", track: "ems", en: "I will connect a 119 interpreter.", ko: "119 통역 서비스를 연결해 드리겠습니다.", tip: "3자 통화 통역 연결 전 환자를 안심시킬 때 사용" },
+      { id: "e9", track: "ems", en: "If you refuse transport, please sign here.", ko: "병원 이송을 거부하시면 여기에 서명해 주세요.", tip: "이송거부서(불이송) 작성 안내 시 사용" },
+      { id: "e10", track: "ems", en: "Can you breathe okay?", ko: "숨쉬기는 괜찮으신가요?", tip: "호흡곤란 및 기도 개방 여부 확인" },
+
+      { id: "d1", track: "daily", en: "Can I get an iced Americano to go?", ko: "아이스 아메리카노 테이크아웃으로 한 잔 주시겠어요?", tip: "카페 주문 시 가장 자연스러운 표현 (to go = 포장)" },
+      { id: "d2", track: "daily", en: "How long is the wait?", ko: "대기 시간이 얼마나 되나요?", tip: "맛집이나 카페 입장 전 웨이팅 문의" },
+      { id: "d3", track: "daily", en: "Could you take a picture of us?", ko: "저희 사진 좀 찍어주실 수 있나요?", tip: "여행지에서 행인에게 정중히 부탁할 때" },
+      { id: "d4", track: "daily", en: "How do I get to the nearest station?", ko: "가장 가까운 역으로 어떻게 가나요?", tip: "길 찾기 기본 패턴 (How do I get to ~?)" },
+      { id: "d5", track: "daily", en: "I'm just looking around, thanks.", ko: "그냥 둘러보는 중이에요, 감사합니다.", tip: "상점 직원이 말을 걸 때 부담 없이 대답하는 표현" },
+      { id: "d6", track: "daily", en: "I usually go for a run after work.", ko: "저는 보통 퇴근 후에 러닝을 해요.", tip: "일상 취미나 운동 습관을 소개할 때" },
+      { id: "d7", track: "daily", en: "That sounds like a great plan!", ko: "정말 좋은 계획이네요!", tip: "상대방의 제안에 긍정적으로 호응할 때" },
+      { id: "d8", track: "daily", en: "Could we get the check, please?", ko: "계산서 좀 주시겠어요?", tip: "해외 식당에서 식사를 마치고 계산을 요청할 때" }
+    ];
+
+    const LESSONS = {
+      ems: [
+        {
+          id: "ems-1",
+          icon: "🩺",
+          title: "1일차: 초기 평가 & SAMPLE 문진",
+          desc: "통증 부위, 알레르기, 복용 약물 확인",
+          steps: [
+            { type: "vocab", vocabId: "e1" },
+            { type: "vocab", vocabId: "e2" },
+            {
+              type: "quiz",
+              prompt: "환자에게 '어디가 아프신가요?'라고 물을 때 가장 자연스러운 표현은?",
+              options: ["Where does it hurt?", "What is your name?", "When did you arrive in Korea?"],
+              answer: 0,
+              explain: "'Where does it hurt?'은 응급 현장에서 통증 부위를 묻는 가장 직관적인 표현입니다."
+            },
+            {
+              type: "builder",
+              prompt: "다음 단어를 조합해 '알레르기가 있으신가요?'를 완성하세요.",
+              ko: "알레르기가 있으신가요?",
+              words: ["Do", "you", "have", "any", "allergies?"],
+              distractors: ["is", "pain"]
+            }
+          ]
+        },
+        {
+          id: "ems-2",
+          icon: "💉",
+          title: "2일차: 활력징후(V/S) & 처치 안내",
+          desc: "혈압, 산소포화도 측정 및 정맥로 확보 설명",
+          steps: [
+            { type: "vocab", vocabId: "e4" },
+            { type: "vocab", vocabId: "e5" },
+            { type: "vocab", vocabId: "e6" },
+            {
+              type: "quiz",
+              prompt: "정맥로(IV) 확보 직전 '조금 따끔할 거예요'라고 안심시키는 말은?",
+              options: ["Can you breathe okay?", "You'll feel a small pinch.", "Do you have your passport?"],
+              answer: 1,
+              explain: "'pinch'는 꼬집다/따끔하다는 뜻으로 주사 처치 전 원어민 의료진이 가장 많이 씁니다."
+            }
+          ]
+        },
+        {
+          id: "ems-3",
+          icon: "🚑",
+          title: "3일차: 한국 현장 특화 (통역·신분증·이송거부)",
+          desc: "여권/ARC 확인, 119 통역 연결, 불이송 서명 안내",
+          steps: [
+            { type: "vocab", vocabId: "e7" },
+            { type: "vocab", vocabId: "e8" },
+            { type: "vocab", vocabId: "e9" },
+            {
+              type: "builder",
+              prompt: "'병원 이송을 거부하시면 여기에 서명해 주세요'를 완성하세요.",
+              ko: "병원 이송을 거부하시면 여기에 서명해 주세요.",
+              words: ["If", "you", "refuse", "transport,", "please", "sign", "here."],
+              distractors: ["passport", "pinch"]
+            }
+          ]
+        }
+      ],
+      daily: [
+        {
+          id: "daily-1",
+          icon: "☕",
+          title: "1일차: 카페 & 식당 실전 주문",
+          desc: "음료 테이크아웃 주문, 웨이팅 문의, 계산 요청",
+          steps: [
+            { type: "vocab", vocabId: "d1" },
+            { type: "vocab", vocabId: "d2" },
+            { type: "vocab", vocabId: "d8" },
+            {
+              type: "builder",
+              prompt: "'아이스 아메리카노 테이크아웃으로 한 잔 주시겠어요?'를 완성하세요.",
+              ko: "아이스 아메리카노 테이크아웃으로 한 잔 주시겠어요?",
+              words: ["Can", "I", "get", "an", "iced", "Americano", "to", "go?"],
+              distractors: ["check", "hurts"]
+            }
+          ]
+        },
+        {
+          id: "daily-2",
+          icon: "🗺️",
+          title: "2일차: 해외여행 길 찾기 & 부탁하기",
+          desc: "가까운 역 묻기, 사진 부탁하기, 상점 응대",
+          steps: [
+            { type: "vocab", vocabId: "d3" },
+            { type: "vocab", vocabId: "d4" },
+            { type: "vocab", vocabId: "d5" },
+            {
+              type: "quiz",
+              prompt: "여행지에서 '저희 사진 좀 찍어주실 수 있나요?'라고 물을 때는?",
+              options: ["Could you take a picture of us?", "I usually go for a run after work.", "Could we get the check, please?"],
+              answer: 0,
+              explain: "'take a picture of us'는 우리 사진을 찍어달라는 가장 자연스러운 표현입니다."
+            }
+          ]
+        },
+        {
+          id: "daily-3",
+          icon: "🏃",
+          title: "3일차: 일상 스몰토크 & 취미 대화",
+          desc: "운동/러닝 습관 말하기, 상대방 의견에 호응하기",
+          steps: [
+            { type: "vocab", vocabId: "d6" },
+            { type: "vocab", vocabId: "d7" },
+            {
+              type: "builder",
+              prompt: "'저는 보통 퇴근 후에 러닝을 해요'를 완성하세요.",
+              ko: "저는 보통 퇴근 후에 러닝을 해요.",
+              words: ["I", "usually", "go", "for", "a", "run", "after", "work."],
+              distractors: ["wait", "check"]
+            }
+          ]
+        }
+      ]
+    };
+
+    // --- 2. Unlimited AI Roleplay Scenarios ---
+    const AI_SCENARIOS = [
+      {
+        id: "ai-freetalk",
+        track: "freetalk",
+        icon: "🗣️",
+        title: "완전 자유 프리토킹 (주제 무제한 수다 & 돌발 질문)",
+        desc: "정해진 대본 없이 아무 주제나 꺼내도 유연하게 받아치고 문법만 콕 집어 교정",
+        systemPrompt: "You are a witty, adaptable, and supportive native English-speaking friend. Have a completely open-ended, natural spoken conversation with the user. Even if the user suddenly changes the topic, makes a random joke, or brings up completely unexpected subjects, smoothly go along with it and keep the chat engaging in 1-2 short conversational sentences.",
+        openingEn: "Hey! What's on your mind today? We can talk about literally anything—work, hobbies, random thoughts, you name it!",
+        openingKo: "안녕! 오늘 무슨 생각하고 있어? 일, 취미, 뜬금없는 잡담까지 뭐든 제한 없이 이야기해 보자!"
+      },
+      {
+        id: "ai-ems-1",
+        track: "ems",
+        icon: "🦶",
+        title: "관광객 발목 부상 & 119 이송 문진",
+        desc: "계단에서 넘어진 외국인 관광객에게 통증, 알레르기, 여권을 확인하고 병원으로 이송",
+        systemPrompt: "You are a foreign tourist in Seoul who slipped on stairs and hurt your right ankle. The user is a Korean 119 paramedic helping you. Respond naturally in 1-2 short spoken English sentences as the injured patient. Wait for the paramedic to ask SAMPLE questions (pain, allergies, medications) and passport/hospital transport.",
+        openingEn: "Ouch... excuse me, 119? I slipped on the stairs and my right ankle hurts so much.",
+        openingKo: "아야... 저기요, 119인가요? 계단에서 미끄러졌는데 오른쪽 발목이 너무 아파요."
+      },
+      {
+        id: "ai-ems-2",
+        track: "ems",
+        icon: "🍺",
+        title: "경미한 찰과상 주취 외국인 이송 거부",
+        desc: "술에 취해 넘어졌지만 병원 이송을 거부하는 외국인에게 V/S 측정 및 불이송 서명 안내",
+        systemPrompt: "You are a slightly drunk foreign expat in Korea who fell down and scraped your knee, but you feel fine and want to refuse ambulance transport to the hospital. The user is a Korean 119 paramedic. Keep replies brief (1-2 sentences) and realistic.",
+        openingEn: "Hey, I'm totally fine! My friends called 119, but I don't need to go to the hospital.",
+        openingKo: "저 완전 멀쩡해요! 친구들이 119를 불렀는데, 전 병원 안 가도 돼요."
+      },
+      {
+        id: "ai-ems-3",
+        track: "ems",
+        icon: "🫁",
+        title: "갑작스러운 흉통·호흡곤란 외국인 출동",
+        desc: "가슴 통증을 호소하는 외국인 환자에게 V/S 측정과 심전도·산소 투여를 설명하며 응대",
+        systemPrompt: "You are a 45-year-old foreign visitor in a Korean hotel experiencing sudden chest tightness and shortness of breath. You have a history of high blood pressure. The user is a Korean 119 paramedic. Speak in short, slightly anxious sentences.",
+        openingEn: "Please help me... my chest feels really tight and it's hard to breathe.",
+        openingKo: "제발 도와주세요... 가슴이 너무 답답하고 숨쉬기가 힘들어요."
+      },
+      {
+        id: "ai-daily-1",
+        track: "daily",
+        icon: "☕",
+        title: "해외 로컬 카페에서 커스텀 주문하기",
+        desc: "바리스타와 인사하고 음료 사이즈, 얼음/시럽 옵션, 포장 여부를 자유롭게 대화",
+        systemPrompt: "You are a friendly barista at a popular coffee shop in Seattle. Take the user's coffee order, ask follow-up questions (size, hot/iced, for here or to go, name for the cup), and chat casually in 1-2 short sentences.",
+        openingEn: "Hey, welcome in! How's your day going? What can I get started for you?",
+        openingKo: "어서 오세요! 오늘 하루 어떻게 보내고 계세요? 어떤 음료로 준비해 드릴까요?"
+      },
+      {
+        id: "ai-daily-2",
+        track: "daily",
+        icon: "🏃",
+        title: "러닝 후 카페에서 만난 현지인과 스몰토크",
+        desc: "퇴근 후 러닝이나 운동, 주말 계획 등 일상적인 취미 주제로 끝없이 자유 대화",
+        systemPrompt: "You are a friendly local runner who just finished a 5km run and struck up a casual conversation with the user. Talk about running, workouts, food, or weekend plans in 1-2 natural conversational sentences.",
+        openingEn: "Whew, great weather for a run today! Do you run around here often?",
+        openingKo: "휴, 오늘 러닝하기 날씨 정말 좋네요! 이 근처에서 자주 뛰세요?"
+      }
+    ];
+
+    // --- 3. State Management ---
+    let state = JSON.parse(localStorage.getItem("119_duotalk_v2") || "null") || {
+      track: "ems",
+      xp: 0,
+      streak: 1,
+      completedLessons: [],
+      favorites: ["e1", "e6", "e9", "d1"],
+      apiKey: ""
+    };
+
+    function saveState() {
+      localStorage.setItem("119_duotalk_v2", JSON.stringify(state));
+      document.getElementById("xp-count").textContent = state.xp;
+      document.getElementById("streak-count").textContent = state.streak;
+      document.getElementById("api-alert").style.display = state.apiKey ? "none" : "flex";
+    }
+
+    // --- 4. Text-to-Speech (Mobile Audio Unlock + Reliable Callback) ---
+    let selectedVoice = null;
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length) {
+        selectedVoice =
+          voices.find((v) => v.lang === "en-US" && v.name.includes("Google")) ||
+          voices.find((v) => v.lang.startsWith("en-US")) ||
+          voices.find((v) => v.lang.startsWith("en")) ||
+          voices[0];
+      }
+    }
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function unlockMobileAudio() {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const silent = new SpeechSynthesisUtterance(" ");
+        silent.volume = 0;
+        silent.rate = 10;
+        window.speechSynthesis.speak(silent);
+      } catch (e) {}
+    }
+
+    function speak(text, rate = 1.0, onDone = null) {
+      if (!("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      loadVoices();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      if (selectedVoice) utter.voice = selectedVoice;
+      utter.rate = rate;
+      utter.volume = 1.0;
+
+      let finished = false;
+      const finishOnce = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(fallbackTimer);
+        if (onDone) onDone();
+      };
+
+      // Mobile browsers sometimes fail to fire onend; calculate safe fallback timeout
+      const estimatedMs = Math.max(2200, text.length * 75 + 1200);
+      const fallbackTimer = setTimeout(finishOnce, estimatedMs);
+
+      utter.onend = finishOnce;
+      utter.onerror = finishOnce;
+
+      // Small delay after cancel() fixes silent speech on mobile Chrome/Android
+      setTimeout(() => {
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          finishOnce();
+        }
+      }, 60);
+    }
+
+    // --- 5. Navigation & Settings ---
+    function switchTrack(track) {
+      state.track = track;
+      saveState();
+
+      document.body.className = track === "daily" ? "mode-daily" : "mode-ems";
+      document.getElementById("btn-track-ems").classList.toggle("active", track === "ems");
+      document.getElementById("btn-track-daily").classList.toggle("active", track === "daily");
+
+      if (track === "ems") {
+        document.getElementById("unit-tag").textContent = "TRACK B · 단계별 학습 (하루 1~2스테이지 추천)";
+        document.getElementById("unit-title").textContent = "외국인 환자 출동 & 이송 마스터";
+        document.getElementById("unit-desc").textContent = "SAMPLE 문진, V/S 측정, 통역 연결, 이송 거부 서명까지 기초 다지기";
+      } else {
+        document.getElementById("unit-tag").textContent = "TRACK A · 단계별 학습 (하루 1~2스테이지 추천)";
+        document.getElementById("unit-title").textContent = "여행 · 카페 · 일상 스몰토크";
+        document.getElementById("unit-desc").textContent = "실제 상황에서 바로 입이 트이는 핵심 패턴과 문장 훈련";
+      }
+
+      renderLessons();
+    }
+
+    function switchTab(tab) {
+      document.getElementById("view-learn").style.display = tab === "learn" ? "block" : "none";
+      document.getElementById("view-ai").style.display = tab === "ai" ? "block" : "none";
+      document.getElementById("view-vocab").style.display = tab === "vocab" ? "block" : "none";
+      document.getElementById("track-switcher").style.display = tab === "learn" ? "grid" : "none";
+
+      document.getElementById("nav-learn").classList.toggle("active", tab === "learn");
+      document.getElementById("nav-ai").classList.toggle("active", tab === "ai");
+      document.getElementById("nav-vocab").classList.toggle("active", tab === "vocab");
+
+      if (tab === "vocab") renderVocab();
+      if (tab === "ai") renderAiScenarios();
+    }
+
+    function openSettings() {
+      document.getElementById("api-key-input").value = state.apiKey || "";
+      document.getElementById("settings-modal").classList.add("open");
+    }
+
+    function closeSettings() {
+      document.getElementById("settings-modal").classList.remove("open");
+    }
+
+    function saveApiKey() {
+      state.apiKey = document.getElementById("api-key-input").value.trim();
+      saveState();
+      closeSettings();
+      alert("API 키가 브라우저에 저장되었습니다!");
+    }
+
+    // --- 6. Render Step-by-Step Lessons ---
+    function renderLessons() {
+      const list = document.getElementById("lesson-list");
+      const lessons = LESSONS[state.track];
+      list.innerHTML = lessons.map((lesson) => {
+        const done = state.completedLessons.includes(lesson.id);
+        return `
+          <div class="lesson-card ${done ? "completed" : ""}" onclick="startLesson('${lesson.id}')">
+            <div class="lesson-left">
+              <div class="lesson-icon">${done ? "✓" : lesson.icon}</div>
+              <div class="lesson-info">
+                <h3>${lesson.title}</h3>
+                <p>${lesson.desc}</p>
+              </div>
+            </div>
+            <div class="lesson-status">${done ? "복습하기" : "시작 +20XP"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- 7. Render Vocabulary ---
+    let vocabFilter = "all";
+    function setVocabFilter(filter, btn) {
+      vocabFilter = filter;
+      document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderVocab();
+    }
+
+    function toggleFav(id) {
+      if (state.favorites.includes(id)) {
+        state.favorites = state.favorites.filter((f) => f !== id);
+      } else {
+        state.favorites.push(id);
+      }
+      saveState();
+      renderVocab();
+    }
+
+    function renderVocab() {
+      const q = document.getElementById("vocab-search").value.trim().toLowerCase();
+      const filtered = VOCAB_DATA.filter((v) => {
+        if (vocabFilter === "ems" && v.track !== "ems") return false;
+        if (vocabFilter === "daily" && v.track !== "daily") return false;
+        if (vocabFilter === "fav" && !state.favorites.includes(v.id)) return false;
+        if (q && !v.en.toLowerCase().includes(q) && !v.ko.includes(q) && !v.tip.includes(q)) return false;
+        return true;
+      });
+
+      const container = document.getElementById("vocab-list");
+      container.innerHTML = filtered.map((v) => {
+        const isFav = state.favorites.includes(v.id);
+        const safeEn = v.en.replace(/'/g, "\\'");
+        return `
+          <div class="vocab-card">
+            <div class="vocab-top">
+              <div>
+                <div class="vocab-en">${v.en}</div>
+                <div class="vocab-ko">${v.ko}</div>
+              </div>
+              <div class="audio-btns">
+                <button class="icon-btn" onclick="speak('${safeEn}', 1.0)">🔊</button>
+                <button class="icon-btn" onclick="speak('${safeEn}', 0.7)">🐢</button>
+                <button class="icon-btn" onclick="toggleFav('${v.id}')">${isFav ? "⭐" : "☆"}</button>
+              </div>
+            </div>
+            <div class="vocab-tip">💡 ${v.tip}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- 8. Unlimited Hands-Free AI Voice Roleplay Engine ---
+    let activeAiScenario = null;
+    let aiHistory = [];
+    let aiTurnCount = 0;
+    let handsFreeAuto = true;
+    let aiSessionActive = false;
+
+    function renderAiScenarios() {
+      const freeBox = document.getElementById("ai-scenarios-freetalk");
+      const emsBox = document.getElementById("ai-scenarios-ems");
+      const dailyBox = document.getElementById("ai-scenarios-daily");
+
+      freeBox.innerHTML = AI_SCENARIOS.filter((s) => s.track === "freetalk").map((s) => `
+        <div class="scenario-card" style="border-color:#c4b5fd;background:#faf5ff;" onclick="startAiSession('${s.id}')">
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div style="font-size:1.6rem;">${s.icon}</div>
+            <div>
+              <span class="scenario-tag" style="background:#ede9fe;color:#6d28d9;">자동 음성 대화</span>
+              <div style="font-weight:800;font-size:0.96rem;margin-bottom:2px;">${s.title}</div>
+              <div style="font-size:0.8rem;color:var(--muted);">${s.desc}</div>
+            </div>
+          </div>
+          <div style="font-weight:800;color:var(--purple);font-size:0.85rem;flex-shrink:0;">시작 →</div>
+        </div>
+      `).join("");
+
+      emsBox.innerHTML = AI_SCENARIOS.filter((s) => s.track === "ems").map((s) => `
+        <div class="scenario-card" onclick="startAiSession('${s.id}')">
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div style="font-size:1.6rem;">${s.icon}</div>
+            <div>
+              <span class="scenario-tag ems">119 구급 실전</span>
+              <div style="font-weight:800;font-size:0.96rem;margin-bottom:2px;">${s.title}</div>
+              <div style="font-size:0.8rem;color:var(--muted);">${s.desc}</div>
+            </div>
+          </div>
+          <div style="font-weight:800;color:var(--purple);font-size:0.85rem;flex-shrink:0;">시작 →</div>
+        </div>
+      `).join("");
+
+      dailyBox.innerHTML = AI_SCENARIOS.filter((s) => s.track === "daily").map((s) => `
+        <div class="scenario-card" onclick="startAiSession('${s.id}')">
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div style="font-size:1.6rem;">${s.icon}</div>
+            <div>
+              <span class="scenario-tag daily">일상 회화</span>
+              <div style="font-weight:800;font-size:0.96rem;margin-bottom:2px;">${s.title}</div>
+              <div style="font-size:0.8rem;color:var(--muted);">${s.desc}</div>
+            </div>
+          </div>
+          <div style="font-weight:800;color:var(--purple);font-size:0.85rem;flex-shrink:0;">시작 →</div>
+        </div>
+      `).join("");
+    }
+
+    function launchAiModalWithScenario(scenarioObj) {
+      // Unlock audio directly inside user click event
+      unlockMobileAudio();
+
+      activeAiScenario = scenarioObj;
+      aiHistory = [];
+      aiTurnCount = 0;
+      aiSessionActive = true;
+      handsFreeAuto = true;
+
+      document.getElementById("ai-session-title").textContent = activeAiScenario.title;
+      document.getElementById("ai-session-role").textContent = "🔄 완전 자동 대화 ON (AI 말 끝나면 마이크 자동 켜짐)";
+      document.getElementById("ai-messages").innerHTML = "";
+      document.getElementById("ai-chat-modal").classList.add("open");
+
+      appendAiBubble(activeAiScenario.openingEn, activeAiScenario.openingKo);
+      document.getElementById("voice-status").textContent = "🔊 AI가 먼저 말하고 있습니다...";
+
+      speak(activeAiScenario.openingEn, 1.0, () => {
+        if (aiSessionActive && handsFreeAuto) {
+          startListeningAuto();
+        }
+      });
+    }
+
+    function startAiSession(scenarioId) {
+      if (!state.apiKey) {
+        openSettings();
+        return;
+      }
+      const sc = AI_SCENARIOS.find((s) => s.id === scenarioId);
+      launchAiModalWithScenario(sc);
+    }
+
+    function startCustomAiSession() {
+      if (!state.apiKey) {
+        openSettings();
+        return;
+      }
+      const topic = document.getElementById("custom-scenario-input").value.trim();
+      if (!topic) {
+        alert("대화하고 싶은 상황을 입력해 주세요!");
+        return;
+      }
+      launchAiModalWithScenario({
+        id: "custom",
+        title: `자유 주제: ${topic}`,
+        systemPrompt: `You are roleplaying the following scenario with the user: "${topic}". Stay in character, speak in natural spoken English (1-2 short sentences), and keep the conversation going endlessly until the user decides to stop.`,
+        openingEn: "Hi there! Let's get started. How can I help you today?",
+        openingKo: "안녕하세요! 대화를 시작해 볼까요? 오늘 어떤 도움이 필요하신가요?"
+      });
+    }
+
+    function endAiSession() {
+      aiSessionActive = false;
+      handsFreeAuto = false;
+      if (recognition && isRecording) {
+        try { recognition.abort(); } catch (e) {}
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (aiTurnCount > 0) {
+        const earned = aiTurnCount * 10;
+        state.xp += earned;
+        saveState();
+        alert(`수고하셨습니다! 총 ${aiTurnCount}턴 대화 완료 (+${earned} XP 획득)`);
+      }
+      document.getElementById("ai-chat-modal").classList.remove("open");
+    }
+
+    function appendAiBubble(en, ko) {
+      const box = document.getElementById("ai-messages");
+      const safeEn = en.replace(/'/g, "\\'");
+      const div = document.createElement("div");
+      div.className = "msg-group";
+      div.innerHTML = `
+        <div class="msg-row">
+          <div class="avatar">🤖</div>
+          <div class="msg-bubble">
+            <div style="font-weight:700;display:flex;justify-content:space-between;gap:8px;">
+              <span>${en}</span>
+              <button class="icon-btn" onclick="speak('${safeEn}', 1.0)">🔊</button>
+            </div>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">${ko}</div>
+          </div>
+        </div>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendUserBubbleWithFeedback(userText) {
+      const box = document.getElementById("ai-messages");
+      const groupId = "msg-group-" + Date.now();
+      const div = document.createElement("div");
+      div.className = "msg-group";
+      div.id = groupId;
+      div.innerHTML = `
+        <div class="msg-row user">
+          <div class="avatar" style="background:#e0e7ff;">🧑‍🚒</div>
+          <div class="msg-bubble">${userText}</div>
+        </div>
+        <div class="correction-card" id="${groupId}-fb">⏳ AI 코치가 문법과 자연스러움을 분석 중...</div>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return groupId + "-fb";
+    }
+
+    async function sendAiMessage() {
+      const input = document.getElementById("ai-text-input");
+      const userText = input.value.trim();
+      if (!userText || !aiSessionActive) return;
+      input.value = "";
+
+      if (recognition && isRecording) {
+        try { recognition.abort(); } catch (e) {}
+      }
+
+      document.getElementById("voice-status").textContent = "🧠 AI가 대답과 문법 피드백을 생성 중...";
+      const fbId = appendUserBubbleWithFeedback(userText);
+      aiTurnCount++;
+
+      const instruction = `
+${activeAiScenario.systemPrompt}
+IMPORTANT: If the user suddenly changes the subject, asks an unexpected off-topic question, or brings up random daily thoughts, DO NOT force them back rigidly—respond naturally and playfully to their new topic while staying consistent, and keep the conversation flowing smoothly.
+
+You must ALSO act as a strict, helpful English speaking coach for a Korean learner.
+Analyze the user's latest English message: "${userText}"
+1. Check if there are any grammar mistakes, unnatural phrasing, or awkward words for this context.
+2. Reply in JSON format ONLY with the following keys:
+{
+  "is_natural": boolean (true if natural and grammatically solid, false if awkward or has errors),
+  "better_expression": "More natural native English sentence (or the corrected version)",
+  "feedback_ko": "한국어로 왜 어색한지, 어떻게 고치면 좋은지 친절하고 핵심적인 지적 (자연스러웠다면 칭찬 한마디)",
+  "reply_en": "Your in-character spoken English response to continue the conversation",
+  "reply_ko": "reply_en의 자연스러운 한국어 해석"
+}`;
+
+      aiHistory.push({ role: "user", parts: [{ text: userText }] });
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.apiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: instruction }] },
+              contents: aiHistory,
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          }
+        );
+
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        if (!aiSessionActive) return;
+
+        const rawText = data.candidates[0].content.parts[0].text;
+        const parsed = JSON.parse(rawText);
+
+        aiHistory.push({ role: "model", parts: [{ text: parsed.reply_en }] });
+
+        const fbEl = document.getElementById(fbId);
+        const safeBetter = (parsed.better_expression || "").replace(/'/g, "\\'");
+        if (parsed.is_natural) {
+          fbEl.className = "correction-card perfect";
+          fbEl.innerHTML = `✅ <strong>자연스러운 표현입니다!</strong><br>${parsed.feedback_ko}`;
+        } else {
+          fbEl.innerHTML = `
+            💡 <strong>교정 제안:</strong> "${parsed.better_expression}"
+            <button class="icon-btn" style="padding:2px 6px;margin-left:4px;" onclick="speak('${safeBetter}', 1.0)">🔊</button>
+            <div style="margin-top:4px;">${parsed.feedback_ko}</div>
+          `;
+        }
+
+        appendAiBubble(parsed.reply_en, parsed.reply_ko);
+        document.getElementById("voice-status").textContent = "🔊 AI가 대답하고 있습니다...";
+
+        speak(parsed.reply_en, 1.0, () => {
+          if (aiSessionActive && handsFreeAuto) {
+            startListeningAuto();
+          }
+        });
+      } catch (err) {
+        const fbEl = document.getElementById(fbId);
+        fbEl.innerHTML = `⚠️ 오류 발생: ${err.message} (우측 상단 ⚙️에서 API 키를 확인해 주세요)`;
+        document.getElementById("voice-status").textContent = "⚠️ 오류가 발생했습니다. 마이크를 눌러 다시 시도하세요.";
+      }
+    }
+
+    // --- 9. Speech-to-Text (Hands-Free Auto Loop) ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        document.getElementById("mic-btn").classList.add("recording");
+        document.getElementById("voice-status").textContent = "🔴 자동 듣기 중... 지금 영어로 말씀하세요!";
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        document.getElementById("ai-text-input").value = transcript;
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        document.getElementById("mic-btn").classList.remove("recording");
+        const spokenText = document.getElementById("ai-text-input").value.trim();
+
+        if (spokenText) {
+          sendAiMessage();
+        } else if (aiSessionActive && handsFreeAuto) {
+          document.getElementById("voice-status").textContent = "🎙️ 말씀하실 때까지 자동 대기 중... (일시정지: 마이크 터치)";
+          setTimeout(() => {
+            if (aiSessionActive && handsFreeAuto && !isRecording) {
+              startListeningAuto();
+            }
+          }, 350);
+        } else {
+          document.getElementById("voice-status").textContent = "⏸️ 자동 대화 일시정지됨 (마이크를 누르면 재개)";
+        }
+      };
+
+      recognition.onerror = (e) => {
+        isRecording = false;
+        document.getElementById("mic-btn").classList.remove("recording");
+        if (e.error === "no-speech" && aiSessionActive && handsFreeAuto) {
+          return;
+        }
+        if (e.error === "not-allowed") {
+          handsFreeAuto = false;
+          document.getElementById("voice-status").textContent = "⚠️ 브라우저 설정에서 마이크 권한을 허용해 주세요!";
+          return;
+        }
+        document.getElementById("voice-status").textContent = "🎙️ 마이크 버튼을 눌러 말씀해 주세요 (" + e.error + ")";
+      };
+    }
+
+    function startListeningAuto() {
+      if (!recognition || !aiSessionActive || isRecording) return;
+      try {
+        recognition.start();
+      } catch (e) {}
+    }
+
+    function toggleMic() {
+      if (!recognition) {
+        alert("이 브라우저는 음성 인식을 지원하지 않습니다. Chrome 또는 Safari를 사용해 주세요.");
+        return;
+      }
+      if (isRecording) {
+        handsFreeAuto = false;
+        document.getElementById("ai-session-role").textContent = "⏸️ 자동 대화 일시정지 (마이크 누르면 다시 자동 시작)";
+        try { recognition.stop(); } catch (e) {}
+      } else {
+        handsFreeAuto = true;
+        document.getElementById("ai-session-role").textContent = "🔄 완전 자동 대화 ON (AI 말 끝나면 마이크 자동 켜짐)";
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        startListeningAuto();
+      }
+    }
+
+    // --- 10. Step-by-Step Lesson Player Logic ---
+    let currentLesson = null;
+    let stepIndex = 0;
+    let hearts = 5;
+    let stepChecked = false;
+    let selectedOption = null;
+    let builtWords = [];
+
+    function startLesson(lessonId) {
+      unlockMobileAudio();
+      currentLesson = LESSONS[state.track].find((l) => l.id === lessonId);
+      stepIndex = 0;
+      hearts = 5;
+      document.getElementById("hearts-count").textContent = hearts;
+      document.getElementById("lesson-modal").classList.add("open");
+      renderStep();
+    }
+
+    function closeLesson() {
+      document.getElementById("lesson-modal").classList.remove("open");
+    }
+
+    function renderStep() {
+      stepChecked = false;
+      selectedOption = null;
+      builtWords = [];
+
+      const feedback = document.getElementById("feedback-banner");
+      feedback.className = "feedback-banner";
+      feedback.textContent = "";
+
+      const actionBtn = document.getElementById("action-btn");
+      actionBtn.className = "primary-btn";
+
+      const progress = (stepIndex / currentLesson.steps.length) * 100;
+      document.getElementById("progress-fill").style.width = `${progress}%`;
+
+      if (stepIndex >= currentLesson.steps.length) {
+        renderComplete();
+        return;
+      }
+
+      const step = currentLesson.steps[stepIndex];
+      const body = document.getElementById("player-body");
+
+      if (step.type === "vocab") {
+        const v = VOCAB_DATA.find((item) => item.id === step.vocabId);
+        const safeEn = v.en.replace(/'/g, "\\'");
+        speak(v.en, 1.0);
+        body.innerHTML = `
+          <span class="step-badge">핵심 표현 익히기</span>
+          <div class="flashcard-box">
+            <div class="flashcard-en">${v.en}</div>
+            <div class="flashcard-ko">${v.ko}</div>
+            <div class="speak-row">
+              <button class="speak-pill" onclick="speak('${safeEn}', 1.0)">🔊 보통 속도</button>
+              <button class="speak-pill" onclick="speak('${safeEn}', 0.7)">🐢 느리게</button>
+            </div>
+            <div class="vocab-tip">💡 ${v.tip}</div>
+          </div>
+        `;
+        actionBtn.textContent = "다음으로";
+        actionBtn.disabled = false;
+        stepChecked = true;
+      } else if (step.type === "quiz") {
+        body.innerHTML = `
+          <span class="step-badge">상황별 퀴즈</span>
+          <h3 class="prompt-title">${step.prompt}</h3>
+          <div class="options-list">
+            ${step.options.map((opt, idx) => `
+              <button class="option-btn" onclick="selectQuizOption(${idx}, this)">${opt}</button>
+            `).join("")}
+          </div>
+        `;
+        actionBtn.textContent = "정답 확인";
+        actionBtn.disabled = true;
+      } else if (step.type === "builder") {
+        const allTiles = [...step.words, ...step.distractors].sort(() => Math.random() - 0.5);
+        window._currentTiles = allTiles;
+        body.innerHTML = `
+          <span class="step-badge">문장 블록 조립</span>
+          <h3 class="prompt-title">${step.prompt}</h3>
+          <p style="color:var(--muted);margin-top:-8px;margin-bottom:14px;">"${step.ko}"</p>
+          <div class="answer-slots" id="answer-slots"></div>
+          <div class="word-bank" id="word-bank">
+            ${allTiles.map((w, i) => `
+              <button class="word-tile" id="tile-${i}" onclick="pickTile(${i})">${w}</button>
+            `).join("")}
+          </div>
+        `;
+        actionBtn.textContent = "정답 확인";
+        actionBtn.disabled = true;
+      }
+    }
+
+    function selectQuizOption(idx, btn) {
+      if (stepChecked) return;
+      selectedOption = idx;
+      document.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      speak(currentLesson.steps[stepIndex].options[idx], 1.0);
+      document.getElementById("action-btn").disabled = false;
+    }
+
+    function pickTile(tileIdx) {
+      if (stepChecked) return;
+      builtWords.push(tileIdx);
+      document.getElementById(`tile-${tileIdx}`).classList.add("used");
+      speak(window._currentTiles[tileIdx], 1.05);
+      updateSlots();
+    }
+
+    function removeBuiltWord(pos) {
+      if (stepChecked) return;
+      const tileIdx = builtWords[pos];
+      builtWords.splice(pos, 1);
+      document.getElementById(`tile-${tileIdx}`).classList.remove("used");
+      updateSlots();
+    }
+
+    function updateSlots() {
+      const slots = document.getElementById("answer-slots");
+      slots.innerHTML = builtWords.map((tileIdx, pos) => `
+        <button class="word-tile" onclick="removeBuiltWord(${pos})">${window._currentTiles[tileIdx]}</button>
+      `).join("");
+      document.getElementById("action-btn").disabled = builtWords.length === 0;
+    }
+
+    function handleAction() {
+      if (stepIndex >= currentLesson.steps.length) {
+        closeLesson();
+        return;
+      }
+      if (stepChecked) {
+        stepIndex++;
+        renderStep();
+        return;
+      }
+
+      const step = currentLesson.steps[stepIndex];
+      const feedback = document.getElementById("feedback-banner");
+      const actionBtn = document.getElementById("action-btn");
+      let isCorrect = false;
+      let correctText = "";
+
+      if (step.type === "quiz") {
+        isCorrect = selectedOption === step.answer;
+        correctText = step.options[step.answer];
+      } else if (step.type === "builder") {
+        const userSentence = builtWords.map((i) => window._currentTiles[i]).join(" ");
+        const targetSentence = step.words.join(" ");
+        isCorrect = userSentence === targetSentence;
+        correctText = targetSentence;
+      }
+
+      stepChecked = true;
+      if (isCorrect) {
+        speak(correctText, 1.0);
+        feedback.className = "feedback-banner correct";
+        feedback.innerHTML = `<strong>정답입니다!</strong> ${step.explain ? "<br>" + step.explain : ""}`;
+        actionBtn.textContent = "계속하기";
+        actionBtn.className = "primary-btn green";
+      } else {
+        hearts = Math.max(0, hearts - 1);
+        document.getElementById("hearts-count").textContent = hearts;
+        feedback.className = "feedback-banner wrong";
+        feedback.innerHTML = `<strong>아쉽네요! 정답:</strong> ${correctText}`;
+        actionBtn.textContent = "계속하기";
+      }
+    }
+
+    function renderComplete() {
+      document.getElementById("progress-fill").style.width = "100%";
+      if (!state.completedLessons.includes(currentLesson.id)) {
+        state.completedLessons.push(currentLesson.id);
+      }
+      state.xp += 20;
+      saveState();
+      renderLessons();
+
+      document.getElementById("player-body").innerHTML = `
+        <div style="text-align:center;margin:auto 0;">
+          <div style="font-size:4rem;margin-bottom:12px;">🏆</div>
+          <h2 style="margin:0 0 8px;">일차 학습 완료!</h2>
+          <p style="color:var(--muted);margin-bottom:20px;">+20 XP 획득! 더 연습하고 싶다면 하단의 <strong>[무제한 AI 대화]</strong> 탭에서 원하는 만큼 대화해 보세요.</p>
+        </div>
+      `;
+      const actionBtn = document.getElementById("action-btn");
+      actionBtn.textContent = "학습 맵으로 돌아가기";
+      actionBtn.className = "primary-btn green";
+      actionBtn.disabled = false;
+    }
+
+    // Init
+    saveState();
+    switchTrack(state.track);
+  </script>
+</body>
+</html>
